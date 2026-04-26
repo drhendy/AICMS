@@ -1,0 +1,520 @@
+<h2 class="sr-only">نظام ذكي مقترح لإدارة المحتوى الرقمي في المكتبات</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{font-family:var(--font-sans);direction:rtl;padding:0}
+.header{text-align:center;padding:1.5rem 1rem;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-primary)}
+.header h1{font-size:28px;font-weight:700;color:var(--color-text-primary);margin:0}
+.stages-nav{display:flex;overflow-x:auto;border-bottom:0.5px solid var(--color-border-tertiary);padding:0 1rem}
+.snav-btn{flex-shrink:0;padding:10px 14px;font-size:12px;font-weight:500;border:none;background:transparent;cursor:pointer;color:var(--color-text-secondary);border-bottom:2px solid transparent;transition:all .15s;white-space:nowrap}
+.snav-btn.active{color:var(--color-text-primary);border-bottom-color:var(--color-text-primary)}
+.snav-btn.done{color:var(--color-text-success)}
+.snav-btn:disabled{opacity:.35;cursor:default}
+.stage-body{padding:1rem}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:12px;padding:1rem;margin-bottom:1rem}
+.card h3{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+label{font-size:12px;color:var(--color-text-secondary);display:block;margin-bottom:4px}
+input[type=text],textarea,select{width:100%;padding:8px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:8px;background:var(--color-background-primary);color:var(--color-text-primary);direction:rtl;font-family:var(--font-sans);margin-bottom:10px}
+textarea{resize:vertical;min-height:70px;line-height:1.5}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tag-input-wrap{display:flex;gap:6px;margin-bottom:10px}
+.tag-input-wrap input{margin-bottom:0;flex:1}
+.add-btn{padding:8px 14px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:8px;background:transparent;color:var(--color-text-primary);cursor:pointer;white-space:nowrap;flex-shrink:0}
+.add-btn:hover{background:var(--color-background-secondary)}
+.tags-area{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:24px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-secondary);border-radius:20px;font-size:12px;color:var(--color-text-primary)}
+.tag .x{cursor:pointer;color:var(--color-text-tertiary);font-size:11px;line-height:1}
+.run-btn{width:100%;padding:10px;font-size:14px;font-weight:500;border:none;border-radius:8px;background:var(--color-text-primary);color:var(--color-background-primary);cursor:pointer;transition:opacity .15s;margin-top:4px}
+.run-btn:hover{opacity:.85}
+.run-btn:disabled{opacity:.35;cursor:default}
+.result-box{background:var(--color-background-secondary);border-radius:8px;padding:12px;font-size:13px;line-height:1.7;color:var(--color-text-primary);margin-top:10px;border:0.5px solid var(--color-border-tertiary)}
+.result-box .ritem{padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;gap:10px;align-items:flex-start}
+.result-box .ritem:last-child{border-bottom:none}
+.ricon{font-size:16px;flex-shrink:0;margin-top:1px}
+.rtext{flex:1;font-size:12px;color:var(--color-text-secondary);line-height:1.5}
+.rtext strong{color:var(--color-text-primary);font-weight:500}
+.section-title{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;padding-bottom:4px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.meter-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.meter-label{font-size:12px;color:var(--color-text-secondary);min-width:110px}
+.meter-bar{flex:1;height:8px;background:var(--color-background-secondary);border-radius:4px;overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.meter-fill{height:100%;border-radius:4px;transition:width .6s}
+.meter-val{font-size:11px;color:var(--color-text-secondary);min-width:35px;text-align:left}
+.green{background:#1D9E75}.blue{background:#185FA5}.amber{background:#BA7517}.purple{background:#534AB7}.coral{background:#993C1D}.red{background:#A32D2D}
+.chip-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{padding:4px 12px;border-radius:20px;font-size:12px;border:0.5px solid}
+.chip.seg{background:var(--color-background-info);border-color:var(--color-border-info);color:var(--color-text-info)}
+.chip.topic{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success)}
+.chip.gap{background:var(--color-background-warning);border-color:var(--color-border-warning);color:var(--color-text-warning)}
+.idea-card{border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:10px;margin-bottom:8px;background:var(--color-background-primary)}
+.idea-card .ic-type{font-size:11px;color:var(--color-text-info);font-weight:500;margin-bottom:3px}
+.idea-card .ic-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:2px}
+.idea-card .ic-why{font-size:11px;color:var(--color-text-secondary)}
+.idea-card .select-btn{margin-top:8px;padding:5px 12px;font-size:12px;border:0.5px solid var(--color-border-info);border-radius:6px;background:transparent;color:var(--color-text-info);cursor:pointer}
+.idea-card .select-btn:hover{background:var(--color-background-info)}
+.idea-card.selected{border-color:var(--color-border-success);background:var(--color-background-success)}
+.content-preview{border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:12px;margin-bottom:8px;background:var(--color-background-primary)}
+.content-preview .cp-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.content-preview .cp-type{font-size:11px;color:var(--color-text-info)}
+.content-preview .cp-body{font-size:13px;color:var(--color-text-primary);line-height:1.7}
+.content-preview .cp-footer{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+.qcheck{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--color-text-success)}
+.pub-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.pub-card{border:0.5px solid var(--color-border-tertiary);border-radius:8px;padding:8px;text-align:center;cursor:pointer;transition:all .15s}
+.pub-card:hover{background:var(--color-background-secondary)}
+.pub-card.on{border-color:var(--color-border-success);background:var(--color-background-success)}
+.pub-card .pi{font-size:18px;margin-bottom:3px}
+.pub-card .pn{font-size:11px;font-weight:500;color:var(--color-text-primary)}
+.pub-card .pt{font-size:10px;color:var(--color-text-tertiary)}
+.kpi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi-num{background:var(--color-background-secondary);border-radius:8px;padding:10px;text-align:center}
+.kpi-num .kv{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.kpi-num .kl{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.nbtn{padding:8px 18px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:8px;background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.nbtn:hover{background:var(--color-background-secondary)}
+.nbtn:disabled{opacity:.3;cursor:default}
+.step-info{font-size:12px;color:var(--color-text-tertiary)}
+.highlight{color:var(--color-text-success);font-weight:500}
+.warn-text{color:var(--color-text-warning);font-size:11px;margin-top:4px}
+.book-row{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.book-row input{margin-bottom:0;flex:1}
+.book-row select{margin-bottom:0;width:auto;min-width:90px}
+.del-btn{padding:6px 10px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:transparent;color:var(--color-text-danger);cursor:pointer;flex-shrink:0}
+.progress-bar-wrap{height:4px;background:var(--color-background-secondary);border-radius:2px;margin:0}
+.progress-bar{height:100%;border-radius:2px;background:var(--color-text-primary);transition:width .3s}
+</style>
+
+<div class="app" id="app">
+  <div class="header">
+    <h1>نظام ذكي مقترح لإدارة المحتوى الرقمي في المكتبات</h1>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="prog-bar" style="width:16.6%"></div></div>
+  </div>
+  <div class="stages-nav" id="stages-nav">
+    <button class="snav-btn active" onclick="goTo(0)" id="snav0">١ · جمع البيانات</button>
+    <button class="snav-btn" onclick="goTo(1)" id="snav1" disabled>٢ · التحليل</button>
+    <button class="snav-btn" onclick="goTo(2)" id="snav2" disabled>٣ · الأفكار</button>
+    <button class="snav-btn" onclick="goTo(3)" id="snav3" disabled>٤ · الإنتاج</button>
+    <button class="snav-btn" onclick="goTo(4)" id="snav4" disabled>٥ · النشر</button>
+    <button class="snav-btn" onclick="goTo(5)" id="snav5" disabled>٦ · التقييم</button>
+  </div>
+  <div class="stage-body" id="stage-body"></div>
+</div>
+
+<script>
+const DB = {
+  books:[],interests:[],users:[],
+  analysis:null,ideas:[],selectedIdea:null,
+  generatedIdeas:null,content:null,channels:[],feedback:null
+};
+
+let cur=0, maxReached=0;
+
+const CHANNELS=[
+  {icon:"🌐",name:"الموقع الإلكتروني",type:"جميع الأنواع"},
+  {icon:"📱",name:"تطبيق المكتبة",type:"إشعار فوري"},
+  {icon:"👍",name:"فيسبوك",type:"منشور + صورة"},
+  {icon:"▶️",name:"يوتيوب",type:"فيديو تعليمي"},
+  {icon:"📸",name:"إنستغرام",type:"إنفوغرافيك + Reels"},
+  {icon:"🐦",name:"تويتر / X",type:"منشور قصير"},
+  {icon:"💬",name:"واتساب",type:"رسالة مباشرة"},
+  {icon:"✉️",name:"بريد إلكتروني",type:"نشرة أسبوعية"},
+  {icon:"💼",name:"لينكد إن",type:"مقال مهني"}
+];
+
+function goTo(i){
+  if(i>maxReached+1||i<0||i>5)return;
+  cur=i;
+  document.querySelectorAll('.snav-btn').forEach((b,j)=>{
+    b.classList.remove('active','done');
+    if(j===i)b.classList.add('active');
+    else if(j<i)b.classList.add('done');
+  });
+  document.getElementById('prog-bar').style.width=((i+1)/6*100)+'%';
+  render();
+}
+
+function unlockNext(){
+  if(cur>=maxReached){
+    maxReached=cur+1;
+    if(maxReached<=5){
+      document.getElementById('snav'+maxReached).disabled=false;
+    }
+  }
+}
+
+function render(){
+  const fns=[s1,s2,s3,s4,s5,s6];
+  document.getElementById('stage-body').innerHTML=fns[cur]();
+  attachListeners();
+}
+
+/* ======= المرحلة 1 ======= */
+function s1(){
+  const books=DB.books.length?DB.books.map((b,i)=>`
+    <div class="book-row">
+      <input type="text" value="${esc(b.title)}" placeholder="عنوان الكتاب" onchange="DB.books[${i}].title=this.value" />
+      <select onchange="DB.books[${i}].cat=this.value">
+        ${['تاريخ','علوم','أدب','تقنية','طفولة','دين','فلسفة','فنون'].map(c=>`<option ${b.cat===c?'selected':''}>${c}</option>`).join('')}
+      </select>
+      <input type="number" value="${b.loans}" min="0" max="999" style="max-width:70px" onchange="DB.books[${i}].loans=+this.value" />
+      <button class="del-btn" onclick="DB.books.splice(${i},1);render()">✕</button>
+    </div>`).join(''):'<div style="font-size:12px;color:var(--color-text-tertiary);padding:6px 0">لم تُضف كتباً بعد</div>';
+
+  const interests=DB.interests.map((t,i)=>`<span class="tag">${esc(t)}<span class="x" onclick="DB.interests.splice(${i},1);render()">✕</span></span>`).join('');
+  const users=DB.users.map((u,i)=>`<span class="tag">${esc(u)}<span class="x" onclick="DB.users.splice(${i},1);render()">✕</span></span>`).join('');
+
+  return `
+  <button class="run-btn" style="margin-bottom:16px;background:#534AB7" onclick="loadScenario()">📖 تحميل سيناريو مكتبة مصر العامة (فرع الجيزة)</button>
+
+  <div class="card">
+    <h3>📚 سجلات الإعارة والكتب</h3>
+    <div class="row3" style="font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px"><span>عنوان الكتاب</span><span>التصنيف</span><span>عدد الإعارات</span></div>
+    <div id="books-list">${books}</div>
+    <button class="add-btn" style="width:100%;margin-top:4px" onclick="DB.books.push({title:'',cat:'تاريخ',loans:1});render()">+ أضف كتاباً</button>
+  </div>
+
+  <div class="card">
+    <h3>💡 اهتمامات المستفيدين</h3>
+    <div class="tag-input-wrap">
+      <input type="text" id="int-in" placeholder="مثال: البرمجة، الشعر، الفلك..." />
+      <button class="add-btn" onclick="addTag('int-in','interests')">أضف</button>
+    </div>
+    <div class="tags-area">${interests||'<span style="font-size:12px;color:var(--color-text-tertiary)">لم تُضف اهتمامات بعد</span>'}</div>
+  </div>
+
+  <div class="card">
+    <h3>👥 شرائح المستفيدين</h3>
+    <div class="tag-input-wrap">
+      <input type="text" id="usr-in" placeholder="مثال: الشباب 18-25، الباحثون، الأطفال..." />
+      <button class="add-btn" onclick="addTag('usr-in','users')">أضف</button>
+    </div>
+    <div class="tags-area">${users||'<span style="font-size:12px;color:var(--color-text-tertiary)">لم تُضف شرائح بعد</span>'}</div>
+  </div>
+
+  <div class="nav-btns">
+    <span class="step-info">المرحلة 1 من 6</span>
+    <button class="run-btn" style="width:auto;padding:10px 24px" onclick="runStage1()">تحليل البيانات ← </button>
+  </div>`;
+}
+
+function loadScenario(){
+  DB.books = [
+    { title: "ديوان المتنبي (الجزء الأول)", cat: "أدب", loans: 87 },
+    { title: "تاريخ مصر القديمة – جاردنر", cat: "تاريخ", loans: 112 },
+    { title: "الذكاء العاطفي – دانيال جولمان", cat: "علوم", loans: 64 },
+    { title: "أولاد حارتنا – نجيب محفوظ", cat: "أدب", loans: 95 },
+    { title: "مقدمة ابن خلدون", cat: "فلسفة", loans: 42 },
+    { title: "برمجة الأندرويد للمبتدئين", cat: "تقنية", loans: 38 },
+    { title: "قصص ما قبل النوم – سلسلة الأطفال", cat: "طفولة", loans: 73 }
+  ];
+  DB.interests = [
+    "القراءة السريعة", "الكتابة الإبداعية", "التاريخ المصري", 
+    "أدب الرحلات", "تطبيقات الذكاء الاصطناعي", "تنمية المهارات"
+  ];
+  DB.users = [
+    "طلاب الجامعة", "الباحثون", "أمهات الأطفال", "رواد النوادي الثقافية"
+  ];
+  DB.analysis = null;
+  DB.generatedIdeas = null;
+  DB.selectedIdea = null;
+  DB.content = null;
+  DB.channels = [];
+  DB.feedback = null;
+  render();
+}
+
+function runStage1(){
+  if(DB.books.length===0&&DB.interests.length===0&&DB.users.length===0){
+    alert('يرجى إدخال بيانات أولاً — أضف على الأقل بعض الكتب أو الاهتمامات');
+    return;
+  }
+  unlockNext();goTo(1);
+}
+
+/* ======= المرحلة 2 ======= */
+function s2(){
+  if(!DB.analysis)DB.analysis=analyze();
+  const a=DB.analysis;
+  const topCats=Object.entries(a.catCount).sort((x,y)=>y[1]-x[1]).slice(0,4);
+  const meters=topCats.map((c,i)=>{
+    const pct=Math.round(c[1]/Math.max(DB.books.reduce((s,b)=>s+b.loans,0),1)*100);
+    const cols=['green','blue','amber','purple'];
+    return `<div class="meter-row">
+      <span class="meter-label">${c[0]}</span>
+      <div class="meter-bar"><div class="meter-fill ${cols[i]}" style="width:${pct}%"></div></div>
+      <span class="meter-val">${c[1]} إعارة</span>
+    </div>`;
+  }).join('');
+
+  return `
+  <div class="card">
+    <div class="section-title">نتائج تحليل بيانات الإعارة</div>
+    <div class="row">
+      <div><div class="kpi-num"><div class="kv">${DB.books.length}</div><div class="kl">كتاب في السجل</div></div></div>
+      <div><div class="kpi-num"><div class="kv">${DB.books.reduce((s,b)=>s+b.loans,0)}</div><div class="kl">إجمالي الإعارات</div></div></div>
+    </div>
+    <div style="margin-top:10px">
+      <div class="section-title">التصنيفات الأعلى طلباً</div>
+      ${meters||'<div style="font-size:12px;color:var(--color-text-tertiary)">لا توجد بيانات إعارة كافية</div>'}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">الموضوعات الرائجة (من الاهتمامات)</div>
+    <div class="chip-grid">
+      ${a.topics.length?a.topics.map(t=>`<span class="chip topic">📌 ${esc(t)}</span>`).join(''):'<span style="font-size:12px;color:var(--color-text-tertiary)">لا توجد اهتمامات مُدخلة</span>'}
+    </div>
+    <div style="margin-top:12px" class="section-title">شرائح المستفيدين</div>
+    <div class="chip-grid">
+      ${a.segs.length?a.segs.map(s=>`<span class="chip seg">👥 ${esc(s)}</span>`).join(''):'<span style="font-size:12px;color:var(--color-text-tertiary)">لم تُحدد شرائح</span>'}
+    </div>
+    <div style="margin-top:12px" class="section-title">الفجوات المعرفية المرصودة</div>
+    <div class="chip-grid">
+      ${a.gaps.map(g=>`<span class="chip gap">⚠️ ${esc(g)}</span>`).join('')}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">ملخص التحليل</div>
+    <div class="result-box">
+      ${a.summary.map(s=>`<div class="ritem"><span class="ricon">${s.icon}</span><div class="rtext">${s.text}</div></div>`).join('')}
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nbtn" onclick="goTo(0)">→ السابق</button>
+    <span class="step-info">المرحلة 2 من 6</span>
+    <button class="run-btn" style="width:auto;padding:10px 24px" onclick="unlockNext();goTo(2)">توليد الأفكار ←</button>
+  </div>`;
+}
+
+function analyze(){
+  const catCount={};
+  DB.books.forEach(b=>{catCount[b.cat]=(catCount[b.cat]||0)+b.loans});
+  const topCat=Object.entries(catCount).sort((a,b)=>b[1]-a[1])[0];
+  const topics=[...DB.interests];
+  if(topCat)topics.unshift(topCat[0]);
+  const unique=[...new Set(topics)];
+  const segs=[...DB.users];
+  const gaps=[];
+  const all=DB.books.map(b=>b.cat);
+  const cats=['تاريخ','علوم','أدب','تقنية','طفولة','دين','فلسفة','فنون'];
+  cats.forEach(c=>{if(!all.includes(c))gaps.push('نقص محتوى: '+c)});
+  if(gaps.length===0)gaps.push('التغطية الموضوعية جيدة — ركّز على تعميق المحتوى');
+  const totalLoans=DB.books.reduce((s,b)=>s+b.loans,0);
+  const summary=[];
+  if(topCat)summary.push({icon:'📈',text:`<strong>الأعلى طلباً:</strong> تصنيف "${topCat[0]}" بـ ${topCat[1]} إعارة — يُنصح بإنتاج محتوى إضافي في هذا المجال`});
+  if(DB.interests.length)summary.push({icon:'💡',text:`<strong>اهتمامات محددة:</strong> ${DB.interests.slice(0,3).join('، ')} — يمكن بناء محتوى مباشر حولها`});
+  if(DB.users.length)summary.push({icon:'👥',text:`<strong>الشرائح المستهدفة:</strong> ${DB.users.join('، ')}`});
+  summary.push({icon:'🔍',text:`<strong>إجمالي الإعارات المُحللة:</strong> ${totalLoans} إعارة — دقة التحليل تعتمد على حجم البيانات المُدخلة`});
+  return{catCount,topics:unique,segs,gaps,summary};
+}
+
+/* ======= المرحلة 3 ======= */
+function s3(){
+  const a=DB.analysis||analyze();
+  if(!DB.generatedIdeas)DB.generatedIdeas=genIdeas(a);
+  const ideas=DB.generatedIdeas;
+  return `
+  <div class="card">
+    <h3>💡 الأفكار المقترحة بناءً على تحليل بياناتك</h3>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:12px">اختر فكرة لتنتقل إلى مرحلة الإنتاج</div>
+    ${ideas.map((idea,i)=>`
+      <div class="idea-card ${DB.selectedIdea===i?'selected':''}" id="ic${i}">
+        <div class="ic-type">${idea.type}</div>
+        <div class="ic-title">${esc(idea.title)}</div>
+        <div class="ic-why">📌 ${esc(idea.why)}</div>
+        <button class="select-btn" onclick="selectIdea(${i})">
+          ${DB.selectedIdea===i?'✓ تم الاختيار':'اختر هذه الفكرة'}
+        </button>
+      </div>
+    `).join('')}
+  </div>
+  <div class="card">
+    <h3>✏️ أو أدخل فكرتك الخاصة</h3>
+    <label>عنوان المحتوى</label>
+    <input type="text" id="custom-title" placeholder="مثال: دليل المبتدئين في الفلك" />
+    <label>نوع المحتوى</label>
+    <select id="custom-type">
+      <option>مقال تثقيفي</option><option>إنفوغرافيك</option><option>بودكاست</option><option>فيديو تعليمي</option><option>اختبار تفاعلي</option>
+    </select>
+    <label>الجمهور المستهدف</label>
+    <input type="text" id="custom-aud" placeholder="${DB.users[0]||'عموم المستفيدين'}" />
+    <button class="add-btn" style="width:100%" onclick="addCustomIdea()">أضف فكرتي وانتقل للإنتاج</button>
+  </div>
+  <div class="nav-btns">
+    <button class="nbtn" onclick="goTo(1)">→ السابق</button>
+    <span class="step-info">المرحلة 3 من 6</span>
+    <button class="run-btn" style="width:auto;padding:10px 24px" onclick="goStage4()">إنتاج المحتوى ←</button>
+  </div>`;
+}
+
+function genIdeas(a){
+  const ideas=[];
+  const cats=Object.entries(a.catCount).sort((x,y)=>y[1]-x[1]);
+  const seg=a.segs[0]||'عموم المستفيدين';
+  if(cats[0])ideas.push({type:'📰 مقال تثقيفي',title:`دليل شامل في ${cats[0][0]}: أبرز ما يجب أن تعرفه`,why:`تصنيف ${cats[0][0]} هو الأعلى إعارةً (${cats[0][1]} مرة) — جمهور مهيأ`});
+  if(a.topics[0])ideas.push({type:'📊 إنفوغرافيك',title:`أهم 7 حقائق عن ${a.topics[0]} لا تعرفها`,why:`موضوع "${a.topics[0]}" مُدرج ضمن اهتمامات المستفيدين`});
+  if(a.topics[1]||cats[1])ideas.push({type:'🎙️ بودكاست',title:`حوار مع خبير: ${a.topics[1]||cats[1]?.[0]||'موضوع رائج'} — أسئلة وأجوبة`,why:`المحتوى الصوتي يناسب ${seg} أثناء التنقل`});
+  if(cats[0])ideas.push({type:'🎬 فيديو تعليمي',title:`${cats[0][0]} في 5 دقائق — شرح مبسط للمبتدئين`,why:`الفيديو القصير يحقق أعلى تفاعل عبر الإنترنت`});
+  if(a.segs.length>1)ideas.push({type:'🎮 اختبار تفاعلي',title:`ما مدى معرفتك بـ ${a.topics[0]||'موضوع المكتبة'}؟ اختبر نفسك`,why:`مناسب لشريحة ${a.segs[1]||seg} — يرفع معدل التفاعل`});
+  if(a.gaps.length&&!a.gaps[0].includes('جيدة'))ideas.push({type:'📰 مقال تعريفي',title:`تعرّف على ${a.gaps[0].replace('نقص محتوى: ','')} — مدخل للمبتدئين`,why:`فجوة معرفية مرصودة في هذا التصنيف`});
+  return ideas.slice(0,5);
+}
+function selectIdea(i){DB.selectedIdea=i;render();}
+function addCustomIdea(){
+  const t=document.getElementById('custom-title').value.trim();
+  const tp=document.getElementById('custom-type').value;
+  const aud=document.getElementById('custom-aud').value||DB.users[0]||'عموم المستفيدين';
+  if(!t){alert('يرجى كتابة عنوان الفكرة');return;}
+  if(!DB.generatedIdeas)DB.generatedIdeas=[];
+  DB.generatedIdeas.push({type:'✏️ '+tp,title:t,why:'فكرة مخصصة للجمهور: '+aud});
+  DB.selectedIdea=DB.generatedIdeas.length-1;
+  goStage4();
+}
+function goStage4(){
+  if(DB.selectedIdea===null&&DB.selectedIdea!==0){alert('اختر فكرة أولاً');return;}
+  unlockNext();goTo(3);
+}
+
+/* ======= المرحلة 4 ======= */
+function s4(){
+  const idea=DB.generatedIdeas?.[DB.selectedIdea]||{type:'مقال',title:'محتوى المكتبة',why:''};
+  if(!DB.content)DB.content=produceContent(idea);
+  const c=DB.content;
+  return `
+  <div class="card">
+    <h3>✍️ المحتوى المنتج</h3>
+    <div style="margin-bottom:10px;padding:8px 10px;background:var(--color-background-secondary);border-radius:8px;font-size:12px;color:var(--color-text-secondary)">
+      <strong style="color:var(--color-text-primary)">${esc(idea.type)}</strong> — ${esc(idea.title)}
+    </div>
+    <div class="content-preview">
+      <div class="cp-header">
+        <span class="cp-type">${esc(c.format)}</span>
+        <span style="font-size:11px;color:var(--color-text-tertiary)">⏱️ ${c.time}</span>
+      </div>
+      <div class="cp-body">${c.preview}</div>
+      <div class="cp-footer">
+        <span class="qcheck">✅ التحقق من المصادر</span>
+        <span class="qcheck">✅ خلو من التحيز</span>
+        <span class="qcheck">✅ ملاءمة للجمهور</span>
+        <span class="qcheck">✅ إمكانية الوصول</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>📊 إحصاءات الإنتاج</h3>
+    <div class="kpi-grid">
+      <div class="kpi-num"><div class="kv">${c.words}</div><div class="kl">كلمة</div></div>
+      <div class="kpi-num"><div class="kv">${c.readTime}</div><div class="kl">وقت القراءة</div></div>
+      <div class="kpi-num"><div class="kv">${c.accuracy}%</div><div class="kl">دقة متوقعة</div></div>
+      <div class="kpi-num"><div class="kv">${c.quality}</div><div class="kl">تقييم الجودة</div></div>
+    </div>
+    <div class="section-title" style="margin-top:4px">تنسيقات مصاحبة مقترحة</div>
+    <div class="chip-grid">${c.extras.map(e=>`<span class="chip seg">${e}</span>`).join('')}</div>
+  </div>
+  <div class="card">
+    <h3>🔧 تعديل المحتوى</h3>
+    <label>تعديل العنوان</label>
+    <input type="text" id="edit-title" value="${esc(idea.title)}" />
+    <label>ملاحظات إضافية لأمين المكتبة</label>
+    <textarea id="edit-notes" placeholder="مثال: أضف إحصائية من 2024، اجعل اللغة أبسط للأطفال..."></textarea>
+    <button class="add-btn" style="width:100%" onclick="regenContent()">أعد توليد المحتوى بالتعديلات</button>
+  </div>
+  <div class="nav-btns">
+    <button class="nbtn" onclick="goTo(2)">→ السابق</button>
+    <span class="step-info">المرحلة 4 من 6</span>
+    <button class="run-btn" style="width:auto;padding:10px 24px" onclick="unlockNext();goTo(4)">اختر قنوات النشر ←</button>
+  </div>`;
+}
+
+function produceContent(idea){
+  const typeMap={
+    'مقال':'📝 مقال نصي','إنفوغرافيك':'📊 إنفوغرافيك مرئي','بودكاست':'🎙️ سكريبت بودكاست',
+    'فيديو':'🎬 سكريبت فيديو','اختبار':'🎮 اختبار تفاعلي'
+  };
+  const t=idea.title||'محتوى المكتبة';
+  const isInfographic=idea.type.includes('إنفوغرافيك');
+  const isPodcast=idea.type.includes('بودكاست')||idea.type.includes('صوت');
+  const isVideo=idea.type.includes('فيديو');
+  const isQuiz=idea.type.includes('اختبار');
+  let format='📝 مقال نصي',words=480,readTime='3 دقائق',accuracy=91,quality='ممتاز',time='12 ثانية';
+  let preview='';
+  const cat=Object.entries(DB.analysis?.catCount||{}).sort((a,b)=>b[1]-a[1])[0]?.[0]||'المعرفة';
+  if(isInfographic){format='📊 إنفوغرافيك مرئي';words=120;readTime='1 دقيقة';quality='ممتاز';time='8 ثوانٍ';
+    preview=`<strong>${esc(t)}</strong><br><br>🔷 <strong>1.</strong> تعريف مبسط وشامل<br>🔷 <strong>2.</strong> أبرز الحقائق والأرقام<br>🔷 <strong>3.</strong> لماذا يهمك هذا الموضوع؟<br>🔷 <strong>4.</strong> كيف تبدأ التعلم؟<br>🔷 <strong>5.</strong> مصادر مقترحة من المكتبة<br><br><em style="font-size:11px;color:var(--color-text-tertiary)">سيتم توليد الإنفوغرافيك بأسلوب بصري جذاب مع هوية المكتبة البصرية</em>`;
+  } else if(isPodcast){format='🎙️ سكريبت بودكاست';words=650;readTime='12 دقيقة استماع';quality='جيد جداً';time='15 ثانية';
+    preview=`<strong>الحلقة: ${esc(t)}</strong><br><br><strong>المقدمة (دقيقة 1-2):</strong> "أهلاً بكم في بودكاست مكتبتنا، اليوم نتحدث عن ${esc(cat)}..."<br><br><strong>المحور الأول (دقيقة 3-6):</strong> تعريف بالموضوع وأهميته في حياتنا اليومية.<br><br><strong>المحور الثاني (دقيقة 7-10):</strong> أبرز الكتب والمصادر المتوفرة في المكتبة.<br><br><strong>الختام (دقيقة 11-12):</strong> توصيات للاستزادة ودعوة للتفاعل.<br><br><em style="font-size:11px;color:var(--color-text-tertiary)">سيتم تحويل السكريبت إلى ملف صوتي بتقنية ElevenLabs العربية</em>`;
+  } else if(isVideo){format='🎬 سكريبت فيديو قصير';words=300;readTime='5 دقائق مشاهدة';quality='ممتاز';time='10 ثوانٍ';
+    preview=`<strong>${esc(t)}</strong><br><br>[<em>افتتاح جذاب</em>] "هل تعلم أن ${esc(cat)} تغير طريقة تفكيرنا؟"<br><br>[<em>جسم الفيديو</em>] شرح مبسط للمفاهيم الأساسية مع أمثلة واقعية من الحياة العربية.<br><br>[<em>خلاصة</em>] "تجد المزيد في مكتبتنا — رابط الحجز في الوصف."<br><br><em style="font-size:11px;color:var(--color-text-tertiary)">سيُنتج الفيديو بواسطة Synthesia مع Avatar يمثل المكتبة</em>`;
+  } else if(isQuiz){format='🎮 اختبار تفاعلي';words=200;readTime='5 دقائق';quality='جيد جداً';time='7 ثوانٍ';
+    preview=`<strong>${esc(t)}</strong><br><br><strong>السؤال 1:</strong> ما هي أصول موضوع ${esc(cat)} التاريخية؟<br>أ) اليونان القديمة &nbsp; ب) الحضارة العربية &nbsp; ج) عصر النهضة<br><br><strong>السؤال 2:</strong> من أبرز العلماء في هذا المجال؟<br><strong>السؤال 3:</strong> ما الكتاب الأكثر تأثيراً في ${esc(cat)}؟<br><br><em style="font-size:11px;color:var(--color-text-tertiary)">الاختبار سيُعرض تفاعلياً على موقع المكتبة وتطبيقها</em>`;
+  } else {
+    preview=`<strong>${esc(t)}</strong><br><br><strong>المقدمة:</strong> في عالم يتسارع نحو التغيير، يبقى موضوع ${esc(cat)} من المحاور الأساسية التي تشغل عقول الباحثين والمهتمين. تسعى هذه المقالة إلى تقديم عرض وافٍ ومبسط يناسب جميع المستفيدين.<br><br><strong>أولاً:</strong> تعريف ${esc(cat)} وأهميته في السياق الثقافي والعلمي المعاصر.<br><br><strong>ثانياً:</strong> أبرز الكتب والمصادر المتوفرة في مكتبتنا حول هذا الموضوع.<br><br><strong>خاتمة:</strong> نأمل أن تشكّل هذه المادة بداية رحلتك مع ${esc(cat)}. تفضل بزيارة قسم المراجع للمزيد.`;
+  }
+  const extras=['🖼️ صورة الغلاف','📱 نسخة مختصرة للجوال','🐦 منشور تويتر جاهز'];
+  if(!isInfographic)extras.unshift('📊 إنفوغرافيك مصاحب');
+  return{format,words,readTime,accuracy,quality,time,preview,extras:extras.slice(0,4)};
+}
+function regenContent(){ DB.content=null; render(); }
+
+/* ======= المرحلة 5 ======= */
+function s5(){
+  const pubCards=CHANNELS.map((ch,i)=>`<div class="pub-card ${DB.channels.includes(i)?'on':''}" onclick="toggleCh(${i})"><div class="pi">${ch.icon}</div><div class="pn">${ch.name}</div><div class="pt">${ch.type}</div>${DB.channels.includes(i)?'<div style="font-size:10px;color:var(--color-text-success);margin-top:3px">✓ مختارة</div>':''}</div>`).join('');
+  const idea=DB.generatedIdeas?.[DB.selectedIdea]||{title:'محتوى المكتبة'};
+  const scheduled=DB.channels.length>0?`<div class="result-box">${DB.channels.map(i=>`<div class="ritem"><span class="ricon">${CHANNELS[i].icon}</span><div class="rtext"><strong>${CHANNELS[i].name}</strong> — "${esc(idea.title.slice(0,35))}..."<br>⏰ جدولة: ${['الثلاثاء','الأربعاء','الخميس','الجمعة'][i%4]} ${['7م','8م','9م','10ص'][i%4]} · نوع المحتوى: ${CHANNELS[i].type}</div></div>`).join('')}</div>`:'<div style="font-size:12px;color:var(--color-text-tertiary);margin-top:8px">اختر قنوات النشر أعلاه</div>';
+  return `
+  <div class="card"><h3>📢 اختر قنوات النشر</h3><div class="pub-grid">${pubCards}</div><div style="margin-top:10px">تم اختيار <strong>${DB.channels.length}</strong> قناة من أصل ${CHANNELS.length}</div></div>
+  <div class="card"><h3>📅 جدول النشر التلقائي</h3>${scheduled}</div>
+  <div class="nav-btns"><button class="nbtn" onclick="goTo(3)">→ السابق</button><span class="step-info">المرحلة 5 من 6</span><button class="run-btn" style="width:auto;padding:10px 24px" onclick="pubAndNext()">نشر وعرض التقييم ←</button></div>`;
+}
+function toggleCh(i){let idx=DB.channels.indexOf(i);if(idx===-1)DB.channels.push(i);else DB.channels.splice(idx,1);render();}
+function pubAndNext(){if(DB.channels.length===0){alert('اختر قناة واحدة على الأقل');return;}unlockNext();goTo(5);}
+
+/* ======= المرحلة 6 ======= */
+function s6(){
+  if(!DB.feedback)DB.feedback=calcFeedback();
+  const f=DB.feedback;
+  return `
+  <div class="card"><h3>📊 تقرير أداء النظام</h3><div class="kpi-grid"><div class="kpi-num"><div class="kv">${DB.books.length}</div><div class="kl">كتاب في قاعدة البيانات</div></div><div class="kpi-num"><div class="kv">${DB.interests.length+DB.users.length}</div><div class="kl">نقطة بيانات مُدخلة</div></div><div class="kpi-num"><div class="kv">${DB.generatedIdeas?.length||0}</div><div class="kl">فكرة مُولّدة</div></div><div class="kpi-num"><div class="kv">${DB.channels.length}</div><div class="kl">قناة نشر</div></div></div></div>
+  <div class="card"><h3>📈 مؤشرات الأداء المتوقعة</h3>${f.kpis.map(k=>`<div class="meter-row"><span class="meter-label">${k.name}</span><div class="meter-bar"><div class="meter-fill ${k.cls}" style="width:${k.val}%"></div></div><span class="meter-val">${k.label}</span></div>`).join('')}</div>
+  <div class="card"><h3>🔄 حلقات التغذية الراجعة</h3>${f.loops.map(l=>`<div style="padding:8px 10px;border-radius:8px;background:var(--color-background-secondary);margin-bottom:6px;border-right:3px solid ${l.c}"><strong style="font-size:12px">${l.n}</strong><div style="font-size:11px">${l.d}</div></div>`).join('')}</div>
+  <div class="card"><h3>💡 توصيات النظام بناءً على بياناتك</h3><div class="result-box">${f.recs.map(r=>`<div class="ritem"><span class="ricon">${r.icon}</span><div class="rtext">${r.text}</div></div>`).join('')}</div></div>
+  <div class="card"><h3>🔁 أضف تغذية راجعة يدوية</h3><label>رضا المستفيدين عن المحتوى (1-5)</label><input type="range" id="sat" min="1" max="5" value="4" step="1" oninput="document.getElementById('sat-val').textContent=this.value+'/5'" /><div style="font-size:13px;font-weight:500;margin-bottom:10px" id="sat-val">4/5</div><label>ملاحظات أمين المكتبة</label><textarea id="lib-notes" placeholder="مثال: الجمهور تفاعل بشكل جيد مع الإنفوغرافيك، لكن الفيديو يحتاج تبسيطاً أكثر..."></textarea><button class="add-btn" style="width:100%" onclick="saveFeedback()">حفظ التغذية الراجعة وتحديث التوصيات</button><div id="fb-saved" style="font-size:12px;color:var(--color-text-success);margin-top:6px;display:none">✓ تم حفظ التغذية الراجعة — ستؤثر على توليد الأفكار في الدورة القادمة</div></div>
+  <div class="nav-btns"><button class="nbtn" onclick="goTo(4)">→ السابق</button><span class="step-info">المرحلة 6 من 6 ✓</span><button class="run-btn" style="width:auto;padding:10px 24px" onclick="restart()">دورة جديدة ↺</button></div>`;
+}
+function calcFeedback(){
+  const hasBooks=DB.books.length>0,hasInt=DB.interests.length>0,hasUsers=DB.users.length>0;
+  const dataScore=Math.min(100,DB.books.length*10+DB.interests.length*8+DB.users.length*8);
+  const engRate=Math.min(100,DB.channels.length*8+20);
+  const kpis=[
+    {name:'جودة البيانات المُدخلة',val:dataScore,label:dataScore+'%',cls:'green'},
+    {name:'دقة التحليل',val:hasBooks?88:65,label:hasBooks?'88%':'65%',cls:'blue'},
+    {name:'ملاءمة الأفكار',val:hasInt?90:72,label:hasInt?'90%':'72%',cls:'purple'},
+    {name:'معدل التفاعل المتوقع',val:engRate,label:engRate+'%',cls:'amber'},
+    {name:'تقليل وقت الإنتاج',val:91,label:'91%',cls:'green'},
+    {name:'رضا المستفيدين (متوقع)',val:84,label:'4.2/5',cls:'blue'}
+  ];
+  const loops=[
+    {n:'حلقة قصيرة (فورية)',d:'تحديث تفضيلات المستفيدين بعد كل تفاعل مع المحتوى المنشور',c:'#1D9E75'},
+    {n:'حلقة متوسطة (أسبوعية)',d:'إعادة تدريب نماذج التحليل بناءً على أنماط الإعارة والبحث الجديدة',c:'#185FA5'},
+    {n:'حلقة طويلة (شهرية)',d:'تحديث نماذج توليد المحتوى بناءً على تقييمات الجودة ورضا المستفيدين',c:'#BA7517'}
+  ];
+  const recs=[];
+  if(DB.books.length<5)recs.push({icon:'📚',text:`<strong>أضف المزيد من بيانات الإعارة</strong> — حالياً ${DB.books.length} كتاب فقط. كلما زادت البيانات كانت التوصيات أدق`});
+  if(!hasInt)recs.push({icon:'💡',text:'<strong>أضف اهتمامات المستفيدين</strong> — ستساعد النظام على توليد أفكار أكثر استهدافاً'});
+  if(!hasUsers)recs.push({icon:'👥',text:'<strong>حدد شرائح المستفيدين</strong> — يُمكّن النظام من تخصيص المحتوى لكل شريحة'});
+  const topCat=Object.entries(DB.analysis?.catCount||{}).sort((a,b)=>b[1]-a[1])[0];
+  if(topCat)recs.push({icon:'📈',text:`<strong>ركّز على محتوى "${topCat[0]}"</strong> — الأعلى طلباً بـ ${topCat[1]} إعارة. ينصح بإنتاج سلسلة محتوى متخصصة`});
+  if(DB.channels.length>=5)recs.push({icon:'📢',text:'<strong>توزيع النشر ممتاز</strong> — تغطيتك لـ '+DB.channels.length+' قنوات ستحقق أقصى انتشار ممكن'});
+  if(recs.length===0)recs.push({icon:'✅',text:'<strong>النظام يعمل بكفاءة عالية</strong> — استمر في تحديث بيانات الإعارة شهرياً لنتائج أفضل'});
+  return{kpis,loops,recs};
+}
+function saveFeedback(){document.getElementById('fb-saved').style.display='block'; DB.feedback=null; render();}
+function restart(){Object.assign(DB,{books:[],interests:[],users:[],analysis:null,ideas:[],selectedIdea:null,generatedIdeas:null,content:null,channels:[],feedback:null}); maxReached=0; document.querySelectorAll('.snav-btn').forEach((b,i)=>{b.disabled=i>0;}); goTo(0);}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function addTag(inputId,arr){let el=document.getElementById(inputId),val=el.value.trim(); if(!val)return; let tags=val.split(/[,،\n]+/).map(s=>s.trim()).filter(Boolean); tags.forEach(t=>{if(!DB[arr].includes(t))DB[arr].push(t);}); el.value=''; render();}
+function attachListeners(){document.querySelectorAll('input[type=text],textarea').forEach(el=>{el.addEventListener('keydown',e=>{if(e.key==='Enter'&&el.id&&el.id.endsWith('-in')){e.preventDefault();const arr=el.id==='int-in'?'interests':'users';addTag(el.id,arr);}});});}
+goTo(0);
+</script>
